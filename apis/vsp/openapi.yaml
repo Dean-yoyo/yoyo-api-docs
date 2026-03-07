@@ -1,0 +1,907 @@
+openapi: 3.0.3
+info:
+  title: Yoyo Developer Site - Unofficial Consolidated OpenAPI - VSP
+  version: 0.9.0
+  description: 'Unofficial OpenAPI spec consolidated from the public Yoyo developer
+    documentation.
+
+    This is a best-effort conversion of the visible site into OpenAPI and is not an
+    official export.
+
+    Some operations, payloads, and schemas were inferred where the docs provide examples
+    but not a full contract.'
+servers:
+- url: https://rad2.wigroup.co:8181
+  description: Yoyo transaction engine / bill API integration environment
+- url: https://token-manager-api-int.wigroup.co
+  description: Yoyo token manager integration environment
+tags:
+- name: Token Manager
+- name: VSP Transaction API
+- name: Webhooks
+components:
+  securitySchemes:
+    posHeaderAuthId:
+      type: apiKey
+      in: header
+      name: id
+    posHeaderAuthPassword:
+      type: apiKey
+      in: header
+      name: password
+    apiIdHeader:
+      type: apiKey
+      in: header
+      name: apiId
+    apiPasswordHeader:
+      type: apiKey
+      in: header
+      name: apiPassword
+    sha1PasswordHeader:
+      type: apiKey
+      in: header
+      name: sha1Password
+    apiKeyHeader:
+      type: apiKey
+      in: header
+      name: apiKey
+    consumerIdHeader:
+      type: apiKey
+      in: header
+      name: X-consumer-id
+  parameters:
+    campaignIdPath:
+      name: campaignId
+      in: path
+      required: true
+      schema:
+        type: integer
+    idPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    userRefPath:
+      name: userRef
+      in: path
+      required: true
+      schema:
+        type: string
+    storeIdQuery:
+      name: storeId
+      in: query
+      schema:
+        type: string
+    posIdQuery:
+      name: posId
+      in: query
+      schema:
+        type: string
+    basketIdQuery:
+      name: basketId
+      in: query
+      schema:
+        type: string
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        responseCode:
+          type: string
+          example: '-1'
+        responseDesc:
+          type: string
+          example: Success
+        httpStatusCode:
+          type: integer
+          example: 200
+    Paging:
+      type: object
+      properties:
+        pageSize:
+          type: integer
+        pageOffset:
+          type: integer
+        numItemsOnPage:
+          type: integer
+        numItemsInTotal:
+          type: integer
+        numPages:
+          type: integer
+    Token:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum:
+          - WICODE
+          - WIQR
+          - BIN
+          - wicode
+        payload:
+          type: string
+        wiCode:
+          type: string
+        wiQR:
+          type: string
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        desc:
+          type: string
+        units:
+          type: integer
+        qty:
+          type: integer
+        pricePerUnit:
+          type: integer
+        price:
+          type: integer
+    BasketLine:
+      type: object
+      properties:
+        product:
+          $ref: '#/components/schemas/Product'
+    StoreTrxDetails:
+      type: object
+      properties:
+        storeId:
+          oneOf:
+          - type: integer
+          - type: string
+        remoteStoreId:
+          type: string
+        retailerId:
+          oneOf:
+          - type: integer
+          - type: string
+        basketId:
+          type: string
+        trxId:
+          type: string
+        posId:
+          type: string
+        cashierId:
+          type: string
+        billId:
+          oneOf:
+          - type: integer
+          - type: string
+        posBillId:
+          type: string
+    VspInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        trxId:
+          type: string
+        responseCode:
+          type: string
+        responseDesc:
+          type: string
+    TransactionRequest:
+      type: object
+      required:
+      - type
+      - totalAmount
+      - basketAmount
+      - token
+      - storeTrxDetails
+      properties:
+        type:
+          type: string
+          enum:
+          - PAYMENT
+          - DEPOSIT
+          - WITHDRAWAL
+          - REFUND
+        switchTrxId:
+          type: string
+        totalAmount:
+          type: integer
+        basketAmount:
+          type: integer
+        cashbackAmount:
+          type: integer
+        tipAmount:
+          type: integer
+        billAmount:
+          type: integer
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        product:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        token:
+          $ref: '#/components/schemas/Token'
+        storeTrxDetails:
+          $ref: '#/components/schemas/StoreTrxDetails'
+    TransactionResponse:
+      allOf:
+      - $ref: '#/components/schemas/ApiResponse'
+      - type: object
+        properties:
+          wiTrxId:
+            type: integer
+          totalAmountProcessed:
+            type: integer
+          basketAmountProcessed:
+            type: integer
+          cashbackAmountProcessed:
+            type: integer
+          tipAmountProcessed:
+            type: integer
+          billAmountProcessed:
+            type: integer
+          amountToSettle:
+            type: integer
+          vsp:
+            $ref: '#/components/schemas/VspInfo'
+          discount:
+            type: array
+            items:
+              type: object
+          loyalty:
+            type: array
+            items:
+              type: object
+          token:
+            $ref: '#/components/schemas/Token'
+          type:
+            type: string
+          storeTrxDetails:
+            $ref: '#/components/schemas/StoreTrxDetails'
+    AdviceRequest:
+      type: object
+      required:
+      - action
+      - originalTrx
+      properties:
+        action:
+          type: string
+          enum:
+          - FINALISE
+          - REVERSE
+        originalTrx:
+          type: object
+          properties:
+            storeTrxDetails:
+              $ref: '#/components/schemas/StoreTrxDetails'
+            wiTrxId:
+              type: integer
+            type:
+              type: string
+              enum:
+              - PAYMENT
+              - DEPOSIT
+              - WITHDRAWAL
+            token:
+              $ref: '#/components/schemas/Token'
+            switchTrxId:
+              type: string
+            vspTrxId:
+              type: string
+            totalAmountProcessed:
+              type: integer
+            basketAmountProcessed:
+              type: integer
+            cashbackAmountProcessed:
+              type: integer
+            tipAmountProcessed:
+              type: integer
+    AdviceResponse:
+      allOf:
+      - $ref: '#/components/schemas/ApiResponse'
+      - type: object
+        properties:
+          originalTrx:
+            type: object
+          action:
+            type: string
+          wiTrxId:
+            type: integer
+    TokenInfoRequest:
+      type: object
+      properties:
+        token:
+          $ref: '#/components/schemas/Token'
+        storeTrxDetails:
+          $ref: '#/components/schemas/StoreTrxDetails'
+        type:
+          type: string
+          enum:
+          - PAYMENT
+          - DEPOSIT
+          - WITHDRAWAL
+    TokenInfoResponse:
+      allOf:
+      - $ref: '#/components/schemas/ApiResponse'
+      - type: object
+        properties:
+          vsp:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              balances:
+                type: object
+              hasVoucher:
+                type: boolean
+              hasCoupon:
+                type: boolean
+              hasWallet:
+                type: boolean
+              hasGiftCard:
+                type: boolean
+    TransactionHistoryRequest:
+      type: object
+      properties:
+        storeTrxDetails:
+          $ref: '#/components/schemas/StoreTrxDetails'
+    TransactionHistoryEntry:
+      type: object
+      properties:
+        wiTrxId:
+          type: integer
+        state:
+          type: string
+        vspId:
+          type: integer
+        vspName:
+          type: string
+        token:
+          $ref: '#/components/schemas/Token'
+        billAmount:
+          type: integer
+        totalAmountProcessed:
+          type: integer
+        basketAmountProcessed:
+          type: integer
+        cashbackAmountProcessed:
+          type: integer
+        tipAmountProcessed:
+          type: integer
+        amountToSettle:
+          type: integer
+        createDate:
+          type: string
+        lastModifiedDate:
+          type: string
+        responseCode:
+          type: string
+        adviceResponseCode:
+          type: string
+    TransactionHistoryResponse:
+      allOf:
+      - $ref: '#/components/schemas/ApiResponse'
+      - type: object
+        properties:
+          transactions:
+            type: array
+            items:
+              $ref: '#/components/schemas/TransactionHistoryEntry'
+    BillRequest:
+      type: object
+      required:
+      - amount
+      - basketId
+      - storeId
+      - posId
+      properties:
+        amount:
+          type: integer
+        basketId:
+          type: string
+        cashierId:
+          type: string
+        storeId:
+          type: string
+        posId:
+          type: string
+        basket:
+          type: array
+          items:
+            $ref: '#/components/schemas/BasketLine'
+    Bill:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: integer
+        basketId:
+          type: string
+        createDate:
+          type: string
+          format: date-time
+        footer:
+          type: string
+        header:
+          type: string
+        mobilePaymentUrl:
+          type: string
+        posId:
+          type: string
+        qrData:
+          type: string
+        qrImage:
+          type: string
+        state:
+          type: string
+        storeId:
+          type: string
+    CreateTokenRequest:
+      type: object
+      required:
+      - vspReference
+      - tokenLifeInMin
+      properties:
+        discountWicodes:
+          type: string
+        loyaltyWicodes:
+          type: string
+        maxTrxAmount:
+          type: string
+        tokenLifeInMin:
+          type: string
+        transactionType:
+          type: string
+          enum:
+          - PAYMENT
+          - DEPOSIT
+          - WITHDRAWAL
+        vspReference:
+          type: string
+        tipAmount:
+          type: string
+    CreateTokenResponse:
+      allOf:
+      - $ref: '#/components/schemas/ApiResponse'
+      - type: object
+        properties:
+          token:
+            $ref: '#/components/schemas/Token'
+    Retailer:
+      type: object
+      properties:
+        createDate:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        logoURL:
+          type: string
+    Merchant:
+      type: object
+      properties:
+        createDate:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+        provinceDesc:
+          type: string
+        provinceId:
+          type: integer
+        stateId:
+          type: string
+        retailerId:
+          type: integer
+        retailerName:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        distance:
+          type: number
+    CampaignMetadataEntry:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+    CouponIssueRequest:
+      type: object
+      required:
+      - campaignId
+      - userRef
+      properties:
+        campaignId:
+          type: integer
+        userRef:
+          type: string
+        mobileNumber:
+          type: string
+        smsMessage:
+          type: string
+        sendSMS:
+          type: boolean
+    GiftcardIssueRequest:
+      type: object
+      required:
+      - campaignId
+      - balance
+      - userRef
+      properties:
+        campaignId:
+          type: integer
+        balance:
+          type: integer
+        userRef:
+          type: string
+        mobileNumber:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
+        issueWicode:
+          type: boolean
+        sendSMS:
+          type: boolean
+        sendEmail:
+          type: boolean
+    CouponOrVoucher:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        campaignName:
+          type: string
+        campaignType:
+          type: string
+        userRef:
+          type: string
+        mobileNumber:
+          type: string
+        wiCode:
+          type: string
+        wiQR:
+          type: string
+        stateId:
+          type: string
+        termsAndConditions:
+          type: string
+    Giftcard:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        campaignName:
+          type: string
+        userRef:
+          type: string
+        mobileNumber:
+          type: string
+        email:
+          type: string
+        balance:
+          type: integer
+        processedAmount:
+          type: integer
+        imageUrl:
+          type: string
+        description:
+          type: string
+        termsAndConditions:
+          type: string
+        stateId:
+          type: string
+          enum:
+          - A
+          - D
+          - E
+          - R
+        wiCode:
+          type: string
+        wiQR:
+          type: string
+    TopLevelTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        wiCode:
+          type: string
+        userRef:
+          type: string
+        merchantId:
+          type: integer
+        merchantName:
+          type: string
+        retailerId:
+          type: integer
+        retailerName:
+          type: string
+        processedAmount:
+          type: integer
+        numberOfCoupons:
+          type: integer
+        numberOfGiftcards:
+          type: integer
+        totalCouponProcessedAmount:
+          type: integer
+        totalGiftcardProcessedAmount:
+          type: integer
+        transactionDate:
+          type: string
+        interfaceIssuerId:
+          type: string
+        issuerId:
+          type: integer
+        stateId:
+          type: string
+    CouponTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        transactionId:
+          type: integer
+        couponId:
+          type: integer
+        userRef:
+          type: string
+        merchantId:
+          type: integer
+        merchantName:
+          type: string
+        retailerId:
+          type: integer
+        retailerName:
+          type: string
+        processedAmount:
+          type: integer
+        transactionDate:
+          type: string
+        interfaceIssuerId:
+          type: string
+        issuerId:
+          type: integer
+        stateId:
+          type: string
+    GiftcardTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        transactionId:
+          type: integer
+        giftcardId:
+          type: integer
+        userRef:
+          type: string
+        merchantId:
+          type: integer
+        merchantName:
+          type: string
+        retailerId:
+          type: integer
+        retailerName:
+          type: string
+        processedAmount:
+          type: integer
+        transactionDate:
+          type: string
+        interfaceIssuerId:
+          type: string
+        issuerId:
+          type: integer
+        stateId:
+          type: string
+    UserTokenRequest:
+      type: object
+      properties:
+        campaignType:
+          type: string
+          enum:
+          - COUPON
+          - VOUCHER
+          - COUPONVOUCHER
+    UserPan:
+      type: object
+      properties:
+        pan:
+          type: string
+        userRef:
+          type: string
+        interfaceIssuerGroupId:
+          type: string
+        interfaceIssuerId:
+          type: string
+        createDate:
+          type: string
+          format: date-time
+        lastModifiedDate:
+          type: string
+          format: date-time
+        interfaceGroupId:
+          type: string
+    MobileNumberUpdateRequest:
+      type: object
+      required:
+      - mobileNumber
+      properties:
+        mobileNumber:
+          type: string
+    EarnGatewayEvent:
+      type: object
+      required:
+      - reference
+      - amount
+      - customer
+      - store
+      properties:
+        reference:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+        intent:
+          type: string
+          enum:
+          - REASSIGN_ALIAS
+        customer:
+          type: object
+          required:
+          - type
+          - reference
+          properties:
+            type:
+              type: string
+              enum:
+              - ALIAS
+            reference:
+              type: string
+            msisdn:
+              type: string
+        store:
+          type: object
+          required:
+          - type
+          - reference
+          properties:
+            type:
+              type: string
+              enum:
+              - WIGROUP
+              - REMOTE
+            reference:
+              type: string
+        basket:
+          type: array
+          items:
+            type: object
+          description: Optional basket data is supported by the docs but not fully
+            specified.
+    EarnGatewayResponse:
+      type: object
+      description: The docs describe 200 for registered/success and 404 for not registered;
+        response body is not fully specified.
+    TransactionCallbackEvent:
+      type: object
+      properties:
+        transactionId:
+          type: integer
+        basketId:
+          type: string
+        storeId:
+          type: integer
+        totalAmountProcessed:
+          type: integer
+        state:
+          type: string
+          enum:
+          - S
+          - R
+          - F
+security: []
+paths:
+  /wigroup-tokenmanager/vsp/tokens:
+    post:
+      tags:
+      - Token Manager
+      summary: Issue VSP token / wiCode
+      security:
+      - apiIdHeader: []
+        sha1PasswordHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTokenRequest'
+      responses:
+        '200':
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateTokenResponse'
+  /wigroup-transactionengine/vsp/transactions:
+    post:
+      tags:
+      - VSP Transaction API
+      summary: Create transaction from VSP
+      security:
+      - apiIdHeader: []
+        apiPasswordHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Transaction processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+webhooks:
+  vspAdviseCallback:
+    post:
+      tags:
+      - Webhooks
+      summary: VSP advise callback endpoint
+      description: Endpoint implemented by the VSP to receive FINALISE/REVERSE advice
+        from Yoyo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdviceRequest'
+      responses:
+        '200':
+          description: Advice processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdviceResponse'
+  vspTokenInfoCallback:
+    post:
+      tags:
+      - Webhooks
+      summary: VSP token info callback endpoint
+      description: Optional endpoint implemented by the VSP to validate a token and
+        return token/balance information.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenInfoRequest'
+      responses:
+        '200':
+          description: Token info returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenInfoResponse'

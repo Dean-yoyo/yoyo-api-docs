@@ -1,0 +1,38 @@
+- group: Home
+  items:
+    - page: content/index.md
+    - page: content/shared/authentication.md
+    - page: content/shared/environments.md
+    - page: content/shared/errors.md
+
+- group: POS API
+  items:
+    - page: content/pos/index.md
+    - page: content/pos/quickstart.md
+    - page: content/pos/flows.md
+    - label: API Reference
+      page: content/pos/reference.md
+
+- group: CVS Issuer API
+  items:
+    - page: content/cvs/index.md
+    - page: content/cvs/quickstart.md
+    - page: content/cvs/flows.md
+    - label: API Reference
+      page: content/cvs/reference.md
+
+- group: VSP API
+  items:
+    - page: content/vsp/index.md
+    - page: content/vsp/quickstart.md
+    - page: content/vsp/flows.md
+    - label: API Reference
+      page: content/vsp/reference.md
+
+- group: Earn Gateway API
+  items:
+    - page: content/earn-gateway/index.md
+    - page: content/earn-gateway/quickstart.md
+    - page: content/earn-gateway/flows.md
+    - label: API Reference
+      page: content/earn-gateway/reference.md

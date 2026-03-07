@@ -1,0 +1,27 @@
+apis:
+  pos@v1:
+    root: ./apis/pos/openapi.yaml
+  cvs@v1:
+    root: ./apis/cvs/openapi.yaml
+  vsp@v1:
+    root: ./apis/vsp/openapi.yaml
+  earn-gateway@v1:
+    root: ./apis/earn-gateway/openapi.yaml
+
+extends:
+  - recommended
+
+rules:
+  no-server-example.com: off
+  operation-summary: off
+  no-unused-components: warn
+
+theme:
+  openapi:
+    disableSearch: false
+    hideDownloadButton: false
+    generateCodeSamples:
+      languages:
+        - lang: curl
+        - lang: JavaScript
+        - lang: Python
